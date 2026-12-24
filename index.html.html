@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Drill</title>
+<meta name="claude:search" content="A practice page for quant trading interview skills with timed mental arithmetic and endlessly varied probability puzzles. It tracks speed by skill and accuracy by topic, brings back missed question types, and includes a bank of formulas and shortcuts.">
+<style>
+:root{--bg:#fafaf7;--fg:#161616;--mute:#6b6b66;--line:#d9d9d2;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#111210;--fg:#eee;--mute:#999992;--line:#31322e;--card:#1a1b18}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 14px}
+input,select,textarea{width:100%}
+#ma{font-size:26px;text-align:center}
+.big{display:block;width:100%;padding:32px 16px;margin:14px 0;font-size:21px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.row button{flex:1}
+.on{border-color:var(--fg);font-weight:600}
+.q{font-size:32px;text-align:center;margin:24px 0}
+.mute{color:var(--mute);font-size:14px}
+.pre{white-space:pre-line}
+.links{text-align:center}.links button,[data-go]{border:0;background:none;color:var(--mute);padding:6px}
+.card{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;margin:8px 0}
+#chart{display:flex;align-items:flex-end;gap:3px;height:90px}
+#chart i{flex:1;background:var(--fg);min-height:2px;max-width:22px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<h1>Quant Drill</h1>
+<button class="big" id="goMath">Mental maths</button>
+<button class="big" id="goPuz">Probability &amp; puzzles</button>
+</section>
+<section id="math" hidden>
+<button data-go="home">← Home</button>
+<div id="setup">
+<div class="row" id="modes"><button data-m="hard" class="on">Hard</button><button data-m="decimals">Decimals</button><button data-m="sigfig">2 s.f.</button><button data-m="eighty">80 in 8</button></div>
+<p class="mute" id="info"></p>
+<button class="big" id="start">Start</button>
+<div class="row"><button id="weak" hidden></button><button id="msb">Tracker &amp; shortcuts</button></div>
+</div>
+<div id="play" hidden>
+<p class="mute"><span id="time"></span>s · score <span id="score"></span></p>
+<div class="q" id="mq"></div>
+<input id="ma" inputmode="decimal" autocomplete="off" aria-label="Answer">
+<div class="row"><button id="skip">Skip</button></div>
+</div>
+<p id="result" class="pre"></p>
+</section>
+<section id="puz" hidden>
+<button data-go="home">← Home</button>
+<select id="topic" aria-label="Topic"><option value="auto">Auto: favour my weak topics</option></select>
+<p class="mute" id="pn"></p>
+<p id="pq"></p>
+<form id="pf"><input id="pa" autocomplete="off" placeholder="e.g. 3/8 or 0.375" aria-label="Your answer"></form>
+<div class="row"><button id="check">Check</button><button id="hint">Hint</button><button id="sol">Solution</button></div>
+<p id="fb" class="pre" aria-live="polite"></p>
+<div class="row"><button id="next">Next question</button></div>
+<p class="mute" id="ref"></p>
+<p class="links"><button id="psb">Tracker</button> · <button id="bkb">Formulas</button></p>
+</section>
+<section id="mstats" hidden>
+<button data-go="math">← Back</button>
+<h2>Scores</h2><div id="chart"></div><p class="mute" id="runs"></p>
+<h2>Skills, slowest first</h2><div id="skills"></div>
+</section>
+<section id="pstats" hidden>
+<button data-go="puz">← Back</button>
+<h2>Topics, weakest first</h2><div id="topics"></div><p class="mute" id="queue"></p>
+<h2>Backup</h2><p class="mute">Progress is saved in this browser only.</p>
+<textarea id="backup" rows="3" aria-label="Backup text"></textarea>
+<div class="row"><button id="copy">Copy backup</button><button id="restore">Restore</button></div><p id="bmsg"></p>
+</section>
+<section id="bank" hidden>
+<button data-go="puz">← Back</button>
+<h2>Formulas</h2>
+<div class="card">C(n,k) = n! / (k!(n−k)!)<br>Bayes: posterior odds = prior odds × likelihood ratio<br>E[X+Y] = E[X]+E[Y], even if dependent<br>Var(X) = E[X²] − E[X]²<br>Geometric wait: 1/p<br>All n items: n(1 + 1/2 + … + 1/n)<br>Max of n uniforms: n/(n+1)<br>Ruin, fair: P = i/N, time = i(N−i)<br>Ruin, biased: (1−r^i)/(1−r^N), r = q/p<br>n heads in a row: 2^(n+1) − 2</div>
+<h2>Rules of thumb</h2>
+<div class="card">"At least one" → complement<br>Stuck → solve 1, 2, 3 and find the pattern<br>Repeating game → define states<br>Sum of counts → indicator variables<br>Order or position → symmetry<br>Two random times → draw the square<br>Making a market → fair value first, then spread; widen when unsure</div>
+<h2>Arithmetic shortcuts</h2>
+<div class="card">×5 = ×10÷2 · ×25 = ×100÷4<br>(a−b)(a+b) = a² − b²<br>Squares ending 5: 65² = 6×7 then 25 = 4225<br>x% of y = y% of x<br>1/6≈.167 · 1/7≈.143 · 1/8=.125 · 1/9≈.111 · 1/11≈.091</div>
+</section>
+</main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+const F=x=>{for(let d=1;d<=5000;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-10)return d===1?`${n}`:`${n}/${d}`}return x.toFixed(4)};
+/* each: topic, book reference, make() -> [question, answer, hint1, hint2, worked solution] */
+const G=[
+["Counting","Mosteller #1; Green ch.4 combinatorics",()=>{const r=R(3,6),b=R(2,6),a=C(r,2)/C(r+b,2);return[`A bag holds ${r} red and ${b} blue chips. You take two without replacement. P(both red)?`,a,"Draw one at a time.","Multiply the first chance by the second, given the first.",`P = ${r}/${r+b} × ${r-1}/${r+b-1} = ${F(a)}.`]}],
+["Counting","Green ch.4 combinatorics",()=>{const m=R(3,7),n=R(2,5),a=C(m+n,m);return[`You walk a grid from one corner to the other, ${m} steps east and ${n} steps north. How many shortest routes?`,a,"A route is a word made of E and N.",`Choose which of the ${m+n} steps are north.`,`C(${m+n}, ${n}) = ${a}.`]}],
+["Counting","Green ch.4 combinatorics",()=>{const n=R(4,7),a=2/n;return[`${n} people sit at random round a table. P(two particular people are neighbours)?`,a,"Seat one of them first.",`How many of the ${n-1} other seats touch them?`,`2 good seats out of ${n-1}... so P = 2/${n-1}.`]}],
+["Counting","Mosteller #6 (dice betting)",()=>{const k=R(2,5),a=1-Math.pow(5/6,k);return[`You roll ${k} fair dice. P(at least one shows a 2)?`,a,"Use the complement.","Find P(no die shows 2).",`1 − (5/6)^${k} = ${F(a)}.`]}],
+["Bayes","Crack App. D; Green ch.4 Bayes",()=>{const n=[100,200,500,1000][R(0,3)],s=[90,95,99][R(0,2)]/100,f=[1,2,5][R(0,2)]/100,a=s/n/(s/n+f*(1-1/n));return[`A fraud flag catches ${s*100}% of fraudulent trades and wrongly flags ${f*100}% of honest ones. 1 in ${n} trades is fraud. A trade is flagged. P(fraud)? (3 d.p. is fine)`,a,"Imagine a large number of trades.","Divide true flags by all flags.",`Per trade: true ${s}/${n}; false ${f} × ${n-1}/${n}. Ratio = ${s} / (${s} + ${f}×${n-1}) = ${a.toFixed(4)}.`]}],
+["Bayes","Mosteller #3 style; Green ch.4",()=>{const k=R(2,5),N=[2,4,10][R(0,2)],a=2**k/(2**k+N-1);return[`${N} coins: one is double-headed, the rest fair. You pick one at random and it lands heads ${k} times. P(it is the double-headed one)?`,a,"Compare prior × likelihood for each kind.",`Odds = 1 : ${N-1}, times ${2**k} : 1.`,`Posterior odds ${2**k} : ${N-1}, so P = ${F(a)}.`]}],
+["Bayes","Green ch.4 Bayes",()=>{const p=R(2,6)/10,x=R(7,9)/10,y=R(2,4)/10,a=p*x/(p*x+(1-p)*y);return[`The market is in a bull state with probability ${p}. A signal fires with probability ${x} in bull and ${y} otherwise. It fires. P(bull)?`,a,"Bayes with two cases.","Bull-and-fire divided by all fire.",`${p}×${x} / (${p}×${x} + ${(1-p).toFixed(1)}×${y}) = ${F(a)}.`]}],
+["Expected value","Crack App. D (dice games)",()=>{const n=[4,6,8,10,12,20][R(0,5)],v=(n+1)/2;let a=0;for(let i=1;i<=n;i++)a+=Math.max(i,v)/n;return[`Roll a fair ${n}-sided die and take £ the result, or reject it and roll once more. Value of the game?`,a,"A second roll is worth its average.",`Keep anything above ${v}.`,`Second roll is worth ${v}. E[max(first, ${v})] = ${F(a)}.`]}],
+["Expected value","Green ch.4 expectation",()=>{const n=R(5,20),k=R(2,5),a=k*(1-Math.pow(1-1/k,n));return[`You throw ${n} balls at random into ${k} bins. Expected number of non-empty bins? (3 d.p.)`,a,"Use one indicator per bin.","E[sum] = sum of P(bin is used).",`${k} × (1 − (${k-1}/${k})^${n}) = ${a.toFixed(4)}.`]}],
+["Expected value","Mosteller #40 idea",()=>{const n=[20,30,40,52][R(0,3)],k=R(2,4),a=(n+1)/(k+1);return[`A shuffled pack of ${n} cards contains ${k} jokers. Expected position of the first joker?`,a,"Use symmetry.",`${k} jokers split the other ${n-k} cards into ${k+1} equal gaps on average.`,`(${n}−${k})/${k+1} + 1 = ${F(a)}.`]}],
+["Expected value","Mosteller #14 (collecting)",()=>{const n=R(3,6);let a=0;for(let i=1;i<=n;i++)a+=n/i;return[`Each packet has one of ${n} equally likely stickers. Expected packets to collect all of them?`,a,"Add the wait for each new sticker.",`The wait for the next new one with i missing is ${n}/i.`,`${n}(1 + 1/2 + … + 1/${n}) = ${F(a)}.`]}],
+["States","Mosteller #4; Green ch.5 idea",()=>{const n=R(2,5),a=2**(n+1)-2;return[`Expected fair-coin flips to see ${n} heads in a row?`,a,"Define states by your current run.","Solve 1, 2 heads first and spot the pattern.",`E = 2^(${n}+1) − 2 = ${a}.`]}],
+["States","Green ch.5 idea",()=>{const p=R(1,5),q=R(1,5),P=p/6,Q=q/6,a=P/(1-(1-P)*(1-Q));return[`A and B take turns, A first. Each turn A wins with probability ${p}/6 and B wins with probability ${q}/6 on B's turn. P(A wins)?`,a,"If both miss, you're back at the start.","a = p + (1−p)(1−q)a.",`a = (${p}/6) / (1 − (${6-p}/6)(${6-q}/6)) = ${F(a)}.`]}],
+["Gambler's ruin","Mosteller #36",()=>{const N=R(8,20),i=R(2,N-2);return[`You have £${i} and stake £1 on fair coin flips until you hold £${N} or £0. P(reach £${N})?`,i/N,"A fair game keeps expected wealth constant.",`${N} × p = ${i}.`,`p = ${i}/${N} = ${F(i/N)}.`]}],
+["Gambler's ruin","Mosteller #36",()=>{const a=R(2,9),b=R(2,9);return[`A symmetric ±1 random walk starts at 0 and stops at +${a} or −${b}. Expected number of steps?`,a*b,"Test tiny cases.","The answer is a product of the two distances.",`E[steps] = ${a} × ${b} = ${a*b}.`]}],
+["Gambler's ruin","Mosteller #36–37",()=>{const N=R(5,10),i=R(2,N-2),p=[.4,.45,.6][R(0,2)],r=(1-p)/p,a=(1-r**i)/(1-r**N);return[`Each £1 bet wins with probability ${p}. You start with £${i} and stop at £${N} or £0. P(reach £${N})? (3 d.p.)`,a,"Let r = q/p.","P = (1 − r^i) / (1 − r^N).",`r = ${r.toFixed(4)}, so P = ${a.toFixed(4)}.`]}],
+["Geometry","Mosteller #26; Crack (meeting problem)",()=>{const w=[5,10,15,20][R(0,3)],a=1-(1-w/60)**2;return[`Two traders arrive at random within one hour; each waits ${w} minutes. P(they meet)?`,a,"Plot the two arrival times as a square.","The failures form two triangles.",`1 − (${60-w}/60)² = ${F(a)}.`]}],
+["Geometry","Mosteller #5 (coin on a grid)",()=>{const s=R(3,8),d=R(1,s-1),a=((s-d)/s)**2;return[`A coin of diameter ${d} lands at random on a floor of squares of side ${s}. P(it touches no line)?`,a,"Where can the centre be?",`It must stay ${d/2} from every edge.`,`Centre lies in a square of side ${s-d}: (${s-d}/${s})² = ${F(a)}.`]}],
+["Symmetry","Mosteller #48; Green ch.4 order statistics",()=>{const n=R(2,8),a=n/(n+1);return[`${n} independent uniform numbers on [0,1]. Expected value of the largest?`,a,"Think of the points cutting the interval.",`They make ${n+1} gaps of equal expected size.`,`E[max] = ${n}/${n+1}.`]}],
+["Symmetry","Green ch.4",()=>{const n=R(3,7),f=[1,1,2,6,24,120,720,5040],a=1/f[n];return[`${n} different numbers are dealt in random order. P(they come out strictly increasing)?`,a,"How many orders are there?","Only one of them works.",`1/${n}! = ${F(a)}.`]}],
+["Market making","Interview guides; Crack App. D",()=>{const n=[4,6,8,10][R(0,3)],k=R(2,4),a=k*(n+1)/2;return[`Make a market on the sum of ${k} fair ${n}-sided dice. What is the fair mid price?`,a,"Expectation is linear.",`One die averages ${(n+1)/2}.`,`${k} × ${(n+1)/2} = ${a}. Quote around it, e.g. ${a-1} bid, ${a+1} offer.`]}],
+["Market making","Green ch.4 expectation",()=>{const n=[4,6,8,10,12][R(0,4)],K=R(1,n-1);let a=0;for(let i=1;i<=n;i++)a+=Math.max(i-K,0)/n;return[`A contract pays max(D − ${K}, 0) where D is a fair ${n}-sided die. Fair price?`,a,"Only rolls above the strike pay.",`Add 1 to ${n-K}, then divide by ${n}.`,`(1+…+${n-K})/${n} = ${F(a)}. This is a call option with strike ${K}.`]}],
+["Market making","Interview guides",()=>{const p=R(3,7)/10,o=[2,3,4][R(0,2)],a=p*o-(1-p);return[`A bet wins £${o} with probability ${p} and loses £1 otherwise. Expected profit per bet?`,a,"Weight each outcome.","win × p − loss × (1−p).",`${o}×${p} − ${(1-p).toFixed(1)} = ${a.toFixed(2)}.`]}],
+["Logic","Green ch.2 (weighing)",()=>{const k=R(2,4),n=R(3**(k-1)+1,3**k);return[`${n} coins, one heavier. Fewest balance weighings that always find it?`,k,"Each weighing has 3 results.","Find the smallest k with 3^k ≥ number of coins.",`3^${k-1} < ${n} ≤ 3^${k}, so ${k}.`]}],
+["Logic","Green ch.2 (trailing zeros)",()=>{const n=R(3,30)*5+R(0,4),a=Math.floor(n/5)+Math.floor(n/25)+Math.floor(n/125);return[`How many zeros end ${n}! ?`,a,"Count factors of 5.","Remember 25 and 125 give extra ones.",`⌊${n}/5⌋ + ⌊${n}/25⌋ + ⌊${n}/125⌋ = ${a}.`]}],
+["Logic","Green ch.2 (pirates), simplification",()=>{const n=[3,5,7,9][R(0,3)],a=100-(n-1)/2;return[`${n} rational pirates split 100 coins. The most senior proposes; it passes with at least half the votes, else they're thrown overboard. Ties in payoff: they prefer to throw. What does the senior keep?`,a,"Solve 2 pirates, then 3.","Buy the cheapest votes: those who get nothing if you go.",`Give 1 coin to ${(n-1)/2} pirates: keeps ${a}.`]}]
+];
+const X=[["Without replacement the draws are dependent. Picture picking chip 1, then chip 2 from what is left. P(both) = P(first red) × P(second red GIVEN first red). After one red leaves, there is one fewer red AND one fewer chip. Equivalent route: count pairs, C(red,2) / C(total,2).", "Squaring the first fraction treats the chip as if you put it back.", "For 'and' across stages, multiply conditional probabilities."], ["Every shortest route uses only east and north steps, with a fixed number of each. So a route is just an ordering of letters such as EENEN. Once you decide which positions hold N, everything else is E. That turns a geometry question into choosing positions.", "Adding or multiplying the two side lengths counts something else entirely.", "Paths on a grid = C(total steps, steps in one direction)."], ["Rotations of a round table are the same arrangement, so fix person A in any chair. Person B is now equally likely to be in any of the other chairs. Exactly two of those chairs are next to A.", "Using the total number of people as the denominator: B cannot sit in A's chair.", "Fix one object to remove symmetry, then place the rest."], ["'At least one' covers many overlapping cases (one 2, two 2s, and so on). The opposite is a single case: no 2 at all. Each die avoids 2 with probability 5/6, and the dice are independent, so multiply. Subtract from 1.", "Adding 1/6 for each die double counts rolls with several 2s, and would pass 1 with enough dice.", "At least one = 1 − none."], ["There are two ways to be flagged: a fraud that is caught, or an honest trade wrongly flagged. Work out how often each happens per trade. The answer is the fraud share of all flags. Because fraud is rare, even a small false-alarm rate applies to a huge honest group.", "Reading the catch rate P(flag | fraud) as if it were P(fraud | flag).", "Always check the base rate before trusting a positive signal."], ["Use odds. Before tossing, double-headed to fair is 1 to (number of fair coins). Each head is certain for the double-headed coin and has chance 1/2 for a fair one, so each head multiplies the odds by 2. Turn final odds a : b into probability a/(a+b).", "Forgetting there are many fair coins, so the starting odds are not even.", "Posterior odds = prior odds × likelihood ratio."], ["Split the world into bull and not-bull. For each, multiply how likely the state is by how likely the signal is in that state. Those two products are the only ways to see a signal. P(bull | signal) is the bull product over their sum.", "Ignoring that the signal also fires outside a bull market.", "A signal is only as useful as the gap between its two firing rates."], ["Work backwards. The second roll, if you take it, is worth the average of the die. So keep the first roll only when it beats that average. Each face then contributes the larger of itself and the average. Add those and divide by the number of faces.", "Averaging the two rolls, or choosing after seeing both. You must decide before the second roll.", "Optimal stopping: compare what you hold with the value of continuing."], ["Counting the whole distribution of occupied bins is messy. Instead give each bin an indicator: 1 if used, 0 if empty. A given bin is missed by one ball with chance 1 − 1/bins, and by all balls with that to the power of the number of balls. Add the indicators' expectations.", "Thinking the indicators must be independent. Expectation adds anyway.", "Expected count = sum of the individual probabilities."], ["Imagine the jokers as dividers in the pack. With k jokers there are k + 1 stretches of other cards: before, between and after. By symmetry each stretch has the same expected length. The first joker sits just after the first stretch, so add 1.", "Using n/k, or forgetting the +1 for the joker's own position.", "Random markers split things into equal expected gaps."], ["Split the process into stages. Stage 1: any sticker is new. Later, with i stickers missing, a packet is new with probability i/n, so the expected wait is n/i. The stages' expectations add.", "Answering n. Duplicates make the last few very slow.", "Break a long wait into geometric waits and add them."], ["Let E(j) be the expected flips still needed when you already hold a run of j heads. Every flip costs 1. Heads moves you to j+1, tails sends you back to 0. Writing these equations and solving from the top gives 2, 6, 14, 30 for runs of 1, 2, 3, 4.", "Using 1 divided by the chance of the pattern, 2^n. That ignores how runs overlap and restart.", "Name the states, write one equation per state, solve."], ["Call A's winning chance a, measured at the start of A's turn. A wins now, or both miss and the game is exactly as it began, where the chance is again a. So a = p + (1−p)(1−q)a. Collect the a terms and divide.", "Forgetting that going first matters, or summing the infinite series with the wrong ratio.", "When a game resets, reuse the unknown."], ["In a fair game your expected money after any stopping rule equals what you started with. You end with either the target or zero. So target × p + 0 × (1−p) = start.", "Assuming 1/2 because each flip is fair.", "Fair ruin: probability is proportional to where you start."], ["Let T(x) be the expected steps from position x. Inside the range T(x) = 1 + half T(x−1) + half T(x+1), and T = 0 at both ends. The solution is a parabola: distance to one barrier times distance to the other.", "Guessing the sum of the distances. Random walks wander, so time grows like distance squared.", "Fair walk exit time = a × b."], ["The game is no longer fair, so expected money is not preserved. But r raised to your wealth IS preserved, where r = q/p. Set its value at the start equal to its expected value at the two ends and solve for p.", "Using start/target. A small edge compounds sharply over many bets.", "With a negative edge, long sequences of small bets are very costly."], ["Let x and y be the two arrival times in minutes, a random point in a 60 by 60 square. They meet if |x − y| is at most the wait. The misses are two right triangles in opposite corners, each with side 60 − wait. Together they make one square.", "Using wait/60, which ignores that either person can arrive first.", "Two random continuous quantities: draw the square and shade."], ["Track only the centre. The coin avoids the lines when its centre is at least one radius from all four sides. That leaves a smaller square whose side is the big side minus the diameter. Probability is the ratio of areas.", "Subtracting the diameter from each side twice, or forgetting to square.", "Shrink the region by the object's size, then compare areas."], ["n random points cut [0,1] into n+1 pieces. No piece is special, so each has expected length 1/(n+1). The largest point is 1 minus the final piece. You can confirm it by integrating: P(max ≤ x) = x^n.", "Thinking the maximum averages 1/2 or close to 1 regardless of n.", "Uniform order statistics: the k-th smallest of n averages k/(n+1)."], ["All orderings are equally likely, and there are n factorial of them. Just one is increasing.", "Multiplying 1/2 for each neighbouring pair: those comparisons are not independent.", "Distinct random values: every order is equally likely."], ["Fair value is the expected sum. Expectation is linear, so find one die's average, (sides+1)/2, and multiply by the number of dice. Then quote a bid below and an offer above. Make the spread wider when you are less sure or think the other side knows more. After a trade, shift your prices against the direction you were hit.", "Quoting before fixing a fair value, or using a spread that does not contain it.", "Fair value first, spread second, update third."], ["Below the strike the contract pays nothing. Above it, the payoffs are 1, 2, up to sides minus strike, each with chance 1/sides. Add them using m(m+1)/2 and divide.", "Computing max(E[D] − strike, 0). The maximum must be taken before averaging.", "Options are worth more than the payoff of the average."], ["Expected profit is each outcome times its probability, added with signs. A positive result means take the bet at this price. It says nothing about risk: you could still lose most individual bets, so size stakes sensibly.", "Confusing probability of winning with profitability.", "Edge = p × win − (1−p) × loss."], ["One weighing has three outcomes: left heavy, right heavy, level. So k weighings can tell apart at most 3^k cases. Achieve it by splitting the suspects into three nearly equal groups, weighing two, and keeping the group indicated.", "Halving the coins wastes the information in a level result.", "Count outcomes to get a lower bound, then find a strategy that meets it."], ["A trailing zero is a factor 10 = 2 × 5. Factorials have far more 2s than 5s, so count 5s. Each multiple of 5 gives one, multiples of 25 give a second, multiples of 125 a third.", "Stopping after the multiples of 5.", "Count the scarce prime."], ["Solve small cases. With 2 pirates the senior keeps everything. With 3, the pirate who would get nothing in the 2-case is bought with 1 coin. Each larger case buys, for 1 coin each, those who get nothing if the proposal fails. The senior's own vote counts, so only about half need buying.", "Trying to be generous to win votes. Rational pirates need only one coin more than their fallback.", "Backward induction: start from the end."]];
+// fix: circular seating answer
+G[2][2]=()=>{const n=R(4,9),a=2/(n-1);return[`${n} people sit at random round a table. P(two particular people are neighbours)?`,a,"Seat one of them first.",`How many of the ${n-1} other seats touch them?`,`2 good seats out of ${n-1}: ${F(a)}.`]};
+const $=i=>document.getElementById(i);
+let D={runs:[],sk:{},tp:{},q:[]};
+try{D=Object.assign(D,JSON.parse(localStorage.getItem("qd2"))||{})}catch{}
+const save=()=>{try{localStorage.setItem("qd2",JSON.stringify(D))}catch{}};
+const views=["home","math","puz","mstats","pstats","bank"];
+const show=v=>views.forEach(x=>$(x).hidden=x!==v);
+/* ---- mental maths ---- */
+const SK={add:["Addition","Add left to right: 68+57 = 68+50+7."],sub:["Subtraction","Count up from the smaller number: 132−87 is 13+32."],mul1:["Teens × larger numbers","Split: 7×68 = 420+56."],mul2:["2-digit × 2-digit","Near squares: 47×53 = 50²−3². ×11: 11×36 = 396."],div:["Division","Think in chunks: 408÷12 = 30 + 48÷12."],dadd:["Decimal add/subtract","Work in whole units (tenths or hundredths), then place the point."],dmul:["Decimal multiply/divide","Drop the points, compute, then restore them by counting places."],sig:["2 significant figures","Round one factor up and the other down; ×5 = ×10÷2; ×25 = ×100÷4."]};
+let mode="hard",skill=null,run=null,cur=null,tick=null;
+const rnd=a=>a[R(0,a.length-1)];
+function make(k){
+  if(k==="add"){const a=R(127,999),b=R(127,999);return[`${a} + ${b}`,a+b]}
+  if(k==="sub"){const a=R(127,999),b=R(127,999);return[`${a+b} − ${a}`,b]}
+  if(k==="mul1"){const a=R(6,19),b=R(23,199);return[`${a} × ${b}`,a*b]}
+  if(k==="mul2"){const a=R(13,99),b=R(13,99);return[`${a} × ${b}`,a*b]}
+  if(k==="div"){const a=R(13,39),b=R(14,99);return[`${a*b} ÷ ${a}`,b]}
+  if(k==="dadd"){const a=R(11,999),b=R(11,999);return R(0,1)?[`${a/10} + ${b/100}`,(a*10+b)/100]:[`${(a+b)/10} − ${a/10}`,b/10]}
+  if(k==="dmul"){const n=R(11,99),m=R(2,12);return R(0,1)?[`${n/10} × ${m/10}`,n*m/100]:[`${n*m/100} ÷ ${m/10}`,n/10]}
+  const a=R(13,989),b=R(13,989),d=R(3,97);const [t,v]=R(0,1)?[`${a} × ${b}`,a*b]:[`${a*7} ÷ ${d}`,a*7/d];return[t+"  (2 s.f.)",Number(v.toPrecision(2))];
+}
+const SETS={hard:["add","sub","mul1","mul2","div"],decimals:["dadd","dmul"],sigfig:["sig"],eighty:["add","sub","mul1","mul2","div","dadd","dmul"]};
+const avg=k=>D.sk[k]&&D.sk[k].n?D.sk[k].t/D.sk[k].n:0;
+const weakest=()=>Object.keys(SK).filter(k=>avg(k)).sort((a,b)=>avg(b)-avg(a))[0];
+function nextQ(){const k=skill||rnd(SETS[mode]);const[t,a]=make(k);cur={k,t,a,at:Date.now()};$("mq").textContent=t;$("ma").value="";$("ma").focus()}
+function record(ok){
+  const s=(Date.now()-cur.at)/1000,x=D.sk[cur.k]||(D.sk[cur.k]={n:0,t:0,miss:0});x.n++;x.t+=s;if(!ok)x.miss++;
+  run.log.push({t:cur.t,a:cur.a,s,ok});if(ok)run.score++;else run.skip++;$("score").textContent=run.score;
+  if(run.limit&&run.log.length>=run.limit)return finish();nextQ();
+}
+function begin(weak){
+  skill=weak||null;const eighty=!weak&&mode==="eighty",secs=eighty?480:120;
+  run={mode:weak?"drill":mode,score:0,skip:0,log:[],limit:eighty?80:0,end:Date.now()+secs*1000};
+  $("setup").hidden=true;$("play").hidden=false;$("result").textContent="";$("score").textContent=0;$("time").textContent=secs;nextQ();
+  tick=setInterval(()=>{const l=Math.max(0,Math.ceil((run.end-Date.now())/1000));$("time").textContent=l;if(!l)finish()},200);
+}
+function finish(abort){
+  clearInterval(tick);$("play").hidden=true;$("setup").hidden=false;
+  if(!run)return;
+  if(!abort){
+    D.runs.push({d:Date.now(),m:run.mode,sc:run.score,sk:run.skip});D.runs=D.runs.slice(-200);
+    const slow=[...run.log].sort((a,b)=>b.s-a.s).slice(0,5);
+    $("result").textContent=`Score ${run.score}, skipped ${run.skip}.\nSlowest:\n`+slow.map(x=>`${x.t} = ${x.a}  (${x.s.toFixed(1)}s${x.ok?"":", skipped"})`).join("\n");
+  }
+  save();run=null;info();
+}
+function info(){
+  const best=Math.max(0,...D.runs.filter(r=>r.m===mode).map(r=>r.sc));
+  $("info").textContent={hard:"3-digit sums, 2-digit products and divisors. 120s.",decimals:"Decimals in 120s.",sigfig:"Estimate to 2 significant figures, 120s.",eighty:"80 questions, 8 minutes, mixed. Typed answers."}[mode]+" Best: "+best;
+  const w=weakest();$("weak").hidden=!w;if(w)$("weak").textContent="Drill my slowest: "+SK[w][0];
+}
+function mstats(){
+  show("mstats");const r=D.runs.filter(x=>x.m===mode).slice(-20),top=Math.max(1,...r.map(x=>x.sc));
+  $("chart").innerHTML=r.map((x,i)=>`<i style="height:${100*x.sc/top}%" title="${x.sc}"></i>`).join("");
+  $("runs").textContent=r.length?`Last ${r.length} ${mode} scores: `+r.map(x=>x.sc).join(", "):"No runs in this mode yet.";
+  const ks=Object.keys(SK).filter(k=>avg(k)).sort((a,b)=>avg(b)-avg(a));
+  $("skills").innerHTML=ks.map(k=>`<div class="card"><b>${SK[k][0]}</b><br>${avg(k).toFixed(1)}s average · ${D.sk[k].n} done · ${D.sk[k].miss} skipped<br><span class="mute">${SK[k][1]}</span></div>`).join("")||"<p>Play a round first.</p>";
+}
+/* ---- puzzles ---- */
+let P=null;
+const TOPICS=[...new Set(G.map(g=>g[0]))];
+const rate=t=>{const x=D.tp[t];return x?(x.miss+1)/(x.n+2):.5};
+function pick(){
+  const f=$("topic").value;
+  const due=D.q.find(m=>m.wait<=0&&(f==="auto"||G[m.g][0]===f));
+  if(due){D.q.splice(D.q.indexOf(due),1);return[due.g,true]}
+  let pool=G.map((g,i)=>i).filter(i=>f==="auto"||G[i][0]===f);
+  if(f==="auto"){const w=TOPICS.map(t=>rate(t)**2),s=w.reduce((a,b)=>a+b);let x=Math.random()*s,j=0;while(x>w[j])x-=w[j++];pool=pool.filter(i=>G[i][0]===TOPICS[j])}
+  return[rnd(pool),false];
+}
+function newP(){
+  D.q.forEach(m=>m.wait--);
+  const[g,review]=pick();const[q,a,h1,h2,s]=G[g][2]();
+  P={g,q,a,h:[h1,h2],s:`METHOD\n${X[g][0]}\n\nWITH THESE NUMBERS\n${s}\n\nTRAP\n${X[g][1]}\n\nREMEMBER\n${X[g][2]}`,hn:0,done:false,at:Date.now()};
+  $("pn").textContent=G[g][0]+(review?" · retry of one you missed":"");$("pq").textContent=q;$("ref").textContent="Read more: "+G[g][1];
+  $("pa").value="";$("fb").textContent="";save();
+}
+function mark(ok){
+  if(P.done)return;P.done=true;const t=G[P.g][0],x=D.tp[t]||(D.tp[t]={n:0,miss:0,t:0,h:0});
+  x.n++;x.t+=(Date.now()-P.at)/1000;if(P.hn)x.h++;if(!ok){x.miss++;if(!D.q.some(m=>m.g===P.g))D.q.push({g:P.g,wait:3})}save();
+}
+function parse(s){s=s.replace(/[£,\s]/g,"");const pc=s.endsWith("%");if(pc)s=s.slice(0,-1);const p=s.split("/");if(p.length>2||p.some(x=>x===""))return NaN;const v=p.length>1?p[0]/p[1]:+p[0];return pc?v/100:v}
+function check(){
+  const v=parse($("pa").value);if(!Number.isFinite(v)){$("fb").textContent="Type a number or fraction.";return}
+  const ok=Math.abs(v-P.a)<=Math.max(.0006,Math.min(.005,Math.abs(P.a)*.001));mark(ok);
+  $("fb").textContent=ok?"Correct.\n\n"+P.s:"Not yet. Try again, or use a hint.";
+}
+function pstats(){
+  show("pstats");
+  const ts=TOPICS.filter(t=>D.tp[t]).sort((a,b)=>rate(b)-rate(a));
+  $("topics").innerHTML=ts.map(t=>{const x=D.tp[t];return`<div class="card"><b>${t}</b><br>${Math.round(100*(x.n-x.miss)/x.n)}% right first time · ${x.n} tried · ${Math.round(x.t/x.n)}s average · hints on ${x.h}</div>`}).join("")||"<p>Answer some questions first.</p>";
+  $("queue").textContent=D.q.length+" missed question types waiting to come back.";
+}
+/* ---- wiring ---- */
+$("goMath").onclick=()=>{show("math");info()};
+$("goPuz").onclick=()=>{show("puz");if(!P)newP()};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(run)finish(true);show(b.dataset.go);if(b.dataset.go==="math")info()});
+$("modes").onclick=e=>{const m=e.target.dataset.m;if(!m)return;mode=m;[...$("modes").children].forEach(b=>b.classList.toggle("on",b===e.target));$("result").textContent="";info()};
+$("start").onclick=()=>begin();
+$("weak").onclick=()=>begin(weakest());
+$("ma").oninput=()=>{const v=$("ma").value.replace(/,/g,"").trim();if(run&&v!==""&&Math.abs(+v-cur.a)<1e-9)record(true)};
+$("skip").onclick=()=>record(false);
+$("msb").onclick=mstats;$("psb").onclick=pstats;$("bkb").onclick=()=>show("bank");
+TOPICS.forEach(t=>$("topic").add(new Option(t,t)));
+$("topic").onchange=newP;
+$("pf").onsubmit=e=>{e.preventDefault();check()};$("check").onclick=check;
+$("hint").onclick=()=>{$("fb").textContent=P.h.slice(0,++P.hn>2?2:P.hn).join("\n")};
+$("sol").onclick=()=>{mark(false);$("fb").textContent=P.s+"\nAnswer: "+F(P.a)};
+$("next").onclick=newP;
+$("copy").onclick=()=>{$("backup").value=JSON.stringify(D);$("backup").select();navigator.clipboard?.writeText($("backup").value).catch(()=>{})};
+$("restore").onclick=()=>{try{const x=JSON.parse($("backup").value);if(!x.runs)throw 0;D=x;save();$("bmsg").textContent="Restored."}catch{$("bmsg").textContent="That isn't a backup."}};
+</script>
+</body></html>
